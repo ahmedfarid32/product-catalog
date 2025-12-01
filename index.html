@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>برنامج البحث عن المنتجات</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- PWA manifest & icons -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #f9fafb;
+    }
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 1.5rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+    header p {
+      margin: 0;
+      color: #9ca3af;
+      font-size: 0.9rem;
+    }
+
+    .search-box {
+      background: radial-gradient(circle at top left, #1d4ed8, #0f172a 55%);
+      padding: 1.4rem 1.6rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+    .search-input-wrapper {
+      position: relative;
+    }
+    .search-input-wrapper input {
+      width: 100%;
+      padding: 0.9rem 2.8rem 0.9rem 0.9rem;
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      font-size: 1rem;
+      outline: none;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f9fafb;
+      transition: 0.15s;
+    }
+    .search-input-wrapper input::placeholder {
+      color: #6b7280;
+    }
+    .search-input-wrapper input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+    }
+    .search-icon {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      color: #9ca3af;
+    }
+    .search-hint {
+      font-size: 0.8rem;
+      color: #cbd5f5;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .upload-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border: 1px dashed rgba(148, 163, 184, 0.9);
+      transition: 0.15s;
+    }
+    .file-label:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: #38bdf8;
+    }
+    .file-label span.icon {
+      font-size: 1.1rem;
+    }
+    .file-input {
+      display: none;
+    }
+    .small-note {
+      font-size: 0.75rem;
+      color: #cbd5f5;
+    }
+    .load-status {
+      font-size: 0.75rem;
+      color: #e5e7eb;
+      margin-top: 0.25rem;
+    }
+
+    /* 🔽 صف الفلاتر */
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.3rem;
+    }
+    .filter-group {
+      min-width: 170px;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .filter-group label {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+    }
+    .filter-group select {
+      border-radius: 999px;
+      border: 1px solid #1e293b;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.85rem;
+      background: rgba(15, 23, 42, 0.85);
+      color: #f9fafb;
+      outline: none;
+      cursor: pointer;
+    }
+    .filter-group select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .barcode-box {
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      border-radius: 0.9rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .barcode-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .btn {
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+      transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease,
+        opacity 0.12s ease,
+        filter 0.12s ease;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.45);
+      filter: brightness(1.05);
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+      box-shadow: none;
+    }
+    .barcode-status {
+      font-size: 0.75rem;
+      color: #e5e7eb;
+    }
+    .barcode-warning {
+      font-size: 0.75rem;
+      color: #f97316;
+    }
+    .scan-area {
+      margin-top: 0.5rem;
+      border-radius: 0.9rem;
+      overflow: hidden;
+      max-height: 260px;
+      border: 1px solid #020617;
+    }
+    video {
+      width: 100%;
+      max-height: 260px;
+      background: #000;
+      object-fit: cover;
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: #e5e7eb;
+      margin-bottom: 0.75rem;
+    }
+
+    /* 🧱 كروت المنتجات: 2 كارت في الصف على الشاشات الكبيرة */
+    .results {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.4rem;
+    }
+    .card {
+      background: #020617;
+      border-radius: 1.4rem;
+      padding: 1rem 1.1rem;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      border: 1px solid #1e293b;
+      cursor: pointer;
+      transform: translateY(0) scale(1);
+      transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease,
+        box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.25), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .card:hover::before {
+      opacity: 1;
+    }
+    .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.9);
+      border-color: #38bdf8;
+      background-color: #020617;
+    }
+    .card-header {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .thumb {
+      width: 90px;
+      height: 90px;
+      border-radius: 1.1rem;
+      background: radial-gradient(circle at 0 0, #60a5fa, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover .thumb {
+      transform: scale(1.05) rotate(-1deg);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.7);
+    }
+    .thumb.thumb-has-img {
+      background: #020617;
+      box-shadow: inset 0 0 0 1px #1e293b;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #020617;
+    }
+
+    .card-main-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #e5e7eb;
+    }
+    .card-company {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f97316;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.15rem;
+    }
+    .chip {
+      font-size: 0.72rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border: 1px solid #1d4ed8;
+    }
+
+    .card-body {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 0.35rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      row-gap: 0.25rem;
+      column-gap: 0.45rem;
+      position: relative;
+      z-index: 1;
+    }
+    .card-body span.label {
+      color: #64748b;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.7rem;
+      background: rgba(22, 163, 74, 0.1);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      gap: 0.25rem;
+    }
+
+    .no-results {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    /* 🪟 شاشة تفاصيل المنتج (بوپ أب) */
+    .detail-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(6px);
+    }
+    .detail-overlay.active {
+      display: flex;
+    }
+    .detail-card {
+      width: min(90vw, 750px);
+      max-height: 85vh;
+      background: #020617;
+      border-radius: 1.6rem;
+      padding: 1.6rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+      border: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr);
+      gap: 1.4rem;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      position: relative;
+    }
+    .detail-overlay.active .detail-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .detail-image-wrapper {
+      background: radial-gradient(circle at top left, #1d4ed8, #020617 60%);
+      border-radius: 1.2rem;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.4);
+    }
+    .detail-image {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 1rem;
+      background: #020617;
+    }
+    .detail-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .detail-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f9fafb;
+    }
+    .detail-supplier {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f97316;
+    }
+    .detail-grid {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 0.6rem;
+      row-gap: 0.3rem;
+      color: #e5e7eb;
+    }
+    .detail-label {
+      color: #64748b;
+    }
+    .detail-close-btn {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      border: none;
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border: 1px solid #1e293b;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .detail-close-btn:hover {
+      background: #1f2937;
+    }
+
+    @media (max-width: 900px) {
+      .results {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .detail-card {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: 90vh;
+      }
+    }
+    @media (max-width: 768px) {
+      .app {
+        padding-inline: 0.6rem;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    /* 🌟 Splash Screen */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1d4ed8, #020617 60%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      z-index: 999;
+      color: #e5e7eb;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .splash-overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .splash-logo-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 999px;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.5), 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+    .splash-logo-text {
+      font-size: 2.2rem;
+    }
+    .splash-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+    .splash-subtitle {
+      font-size: 0.9rem;
+      color: #cbd5f5;
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة البداية (Splash Screen) -->
+  <div id="appSplash" class="splash-overlay">
+    <div class="splash-logo-circle">
+      <span class="splash-logo-text">📦</span>
+    </div>
+    <div class="splash-title">برنامج البحث عن المنتجات</div>
+    <div class="splash-subtitle">جاري تجهيز الكتالوج...</div>
+  </div>
+
+  <div class="app">
+    <header>
+      <h1>برنامج البحث عن المنتجات</h1>
+      <p>ابحث باسم المنتج أو الكود الداخلي أو الباركود (الرقم التسلسلي) أو حتى بجزء من الاسم.</p>
+    </header>
+
+    <section class="search-box">
+      <div class="search-input-wrapper">
+        <input id="searchInput"
+               type="text"
+               placeholder="اكتب هنا: مثال 51149 أو جلورى أو 6223002050055..." />
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="search-hint">
+        البحث يتم في: اسم المنتج، الكود الداخلي، الباركود، واسم المورد / الشركة.
+      </div>
+
+      <!-- 🔽 فلاتر المورد / المجموعة -->
+      <div class="filters-row">
+        <div class="filter-group">
+          <label for="supplierFilter">المورد / الشركة</label>
+          <select id="supplierFilter">
+            <option value="">كل الموردين</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="groupFilter">المجموعة</label>
+          <select id="groupFilter">
+            <option value="">كل المجموعات</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="upload-row">
+        <div class="upload-buttons">
+          <label class="file-label">
+            <span class="icon">📄</span>
+            <span>إضافة منتجات من كتالوج PDF</span>
+            <input id="pdfInput" class="file-input" type="file" accept="application/pdf" />
+          </label>
+          <label class="file-label">
+            <span class="icon">📂</span>
+            <span>إضافة منتجات من Excel (CSV)</span>
+            <input id="csvInput" class="file-input" type="file" accept=".csv" />
+          </label>
+        </div>
+        <div>
+          <div class="small-note">
+            PDF: كتالوج جديد أو إضافي.<br />
+            CSV: ملف إكسل محفوظ بصيغة CSV (الكود، الاسم، المورد، الباركود، المجموعة).
+          </div>
+          <div id="loadStatus" class="load-status"></div>
+        </div>
+      </div>
+
+      <div class="barcode-box">
+        <div class="barcode-actions">
+          <button id="scanBtn" class="btn">
+            <span>📷</span>
+            <span>مسح الباركود بالكاميرا</span>
+          </button>
+          <button id="stopScanBtn" class="btn btn-secondary" style="display:none;">
+            ⛔ إيقاف المسح
+          </button>
+        </div>
+        <div id="barcodeStatus" class="barcode-status">
+          اضغط على زر الكاميرا ووجّه الباركود داخل الإطار حتى يتم قراءته تلقائيًا.
+        </div>
+        <div class="barcode-warning">
+          قد تحتاج للسماح للمتصفح باستخدام الكاميرا، ويفضل فتح الصفحة من اتصال آمن (https).
+        </div>
+        <div id="scanArea" class="scan-area" style="display:none;">
+          <video id="videoPreview" playsinline></video>
+        </div>
+      </div>
+    </section>
+
+    <div id="stats" class="stats"></div>
+    <section id="results" class="results"></section>
+    <div id="noResults" class="no-results" style="display:none;">
+      لا توجد نتائج مطابقة حاليًا. جرِّب كتابة جزء مختلف من الاسم أو رقم آخر.
+    </div>
+  </div>
+
+  <!-- شاشة تفاصيل المنتج -->
+  <div id="detailOverlay" class="detail-overlay">
+    <div class="detail-card">
+      <button class="detail-close-btn" type="button">
+        ✕ إغلاق
+      </button>
+      <div class="detail-image-wrapper">
+        <img id="detailImage" class="detail-image" alt="صورة المنتج" />
+      </div>
+      <div class="detail-info">
+        <div id="detailTitle" class="detail-title"></div>
+        <div id="detailSupplier" class="detail-supplier"></div>
+        <div class="detail-grid">
+          <span class="detail-label">الكود الداخلي:</span><span id="detailCode"></span>
+          <span class="detail-label">الباركود:</span><span id="detailBarcode"></span>
+          <span class="detail-label">المجموعة:</span><span id="detailGroup"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ملف كل المنتجات (ثابت من الكتالوج الرئيسي) -->
+  <script src="products.js"></script>
+  <!-- PDF.js لقراءة ملفات PDF المضافة -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- ZXing لقراءة الباركود -->
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+
+  <script>
+    if (window["pdfjsLib"]) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    let allProducts = Array.isArray(window.ALL_PRODUCTS)
+      ? window.ALL_PRODUCTS.map(normalizeProduct)
+      : [];
+
+    const searchInput     = document.getElementById("searchInput");
+    const resultsEl       = document.getElementById("results");
+    const noResultsEl     = document.getElementById("noResults");
+    const statsEl         = document.getElementById("stats");
+    const pdfInput        = document.getElementById("pdfInput");
+    const csvInput        = document.getElementById("csvInput");
+    const loadStatus      = document.getElementById("loadStatus");
+    const supplierFilter  = document.getElementById("supplierFilter");
+    const groupFilter     = document.getElementById("groupFilter");
+
+    const scanBtn       = document.getElementById("scanBtn");
+    const stopScanBtn   = document.getElementById("stopScanBtn");
+    const scanArea      = document.getElementById("scanArea");
+    const videoPreview  = document.getElementById("videoPreview");
+    const barcodeStatus = document.getElementById("barcodeStatus");
+
+    const detailOverlay  = document.getElementById("detailOverlay");
+    const detailImage    = document.getElementById("detailImage");
+    const detailTitle    = document.getElementById("detailTitle");
+    const detailSupplier = document.getElementById("detailSupplier");
+    const detailCode     = document.getElementById("detailCode");
+    const detailBarcode  = document.getElementById("detailBarcode");
+    const detailGroup    = document.getElementById("detailGroup");
+    const detailCloseBtn = document.querySelector(".detail-close-btn");
+
+    let codeReader = null;
+    let isScanning = false;
+    let currentDeviceId = null;
+
+    function normalize(str) {
+      return (str || "").toString().trim();
+    }
+    function normalizeProduct(p) {
+      return {
+        id:      normalize(p.id),
+        name:    normalize(p.name),
+        company: normalize(p.company),
+        barcode: normalize(p.barcode),
+        group:   normalize(p.group)
+      };
+    }
+
+    // دمج منتجات جديدة + منع التكرار
+    function mergeProducts(newProducts) {
+      const byId = new Map();
+      allProducts.forEach(p => {
+        if (!p.id) return;
+        byId.set(p.id, p);
+      });
+
+      newProducts.forEach(npRaw => {
+        const np = normalizeProduct(npRaw);
+        if (!np.id) return;
+        const existing = byId.get(np.id);
+        if (!existing) {
+          byId.set(np.id, np);
+        } else {
+          if (!existing.barcode && np.barcode) existing.barcode = np.barcode;
+          if (!existing.company && np.company) existing.company = np.company;
+          if (!existing.group && np.group)     existing.group   = np.group;
+          if (np.name && np.name.length > (existing.name || "").length) {
+            existing.name = np.name;
+          }
+        }
+      });
+
+      allProducts = Array.from(byId.values())
+        .filter(p => p.id)
+        .sort((a, b) => a.id.localeCompare(b.id));
+
+      rebuildFilters();
+    }
+
+    // إعادة بناء الفلاتر (المورد / المجموعة)
+    function rebuildFilters() {
+      const currentSupplier = supplierFilter.value;
+      const currentGroup    = groupFilter.value;
+
+      const suppliersSet = new Set();
+      const groupsSet    = new Set();
+
+      allProducts.forEach(p => {
+        if (p.company) suppliersSet.add(p.company);
+        if (p.group)   groupsSet.add(p.group);
+      });
+
+      const suppliers = Array.from(suppliersSet).sort();
+      const groups    = Array.from(groupsSet).sort();
+
+      supplierFilter.innerHTML = "";
+      groupFilter.innerHTML    = "";
+
+      const supAll = document.createElement("option");
+      supAll.value = "";
+      supAll.textContent = "كل الموردين";
+      supplierFilter.appendChild(supAll);
+
+      suppliers.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        supplierFilter.appendChild(opt);
+      });
+
+      const grpAll = document.createElement("option");
+      grpAll.value = "";
+      grpAll.textContent = "كل المجموعات";
+      groupFilter.appendChild(grpAll);
+
+      groups.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        groupFilter.appendChild(opt);
+      });
+
+      if (suppliersSet.has(currentSupplier)) {
+        supplierFilter.value = currentSupplier;
+      } else {
+        supplierFilter.value = "";
+      }
+      if (groupsSet.has(currentGroup)) {
+        groupFilter.value = currentGroup;
+      } else {
+        groupFilter.value = "";
+      }
+    }
+
+    function createThumbForProduct(p) {
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      const firstLetter = (p.name || "?").trim().charAt(0) || "?";
+
+      if (!p.id) {
+        thumb.textContent = firstLetter;
+        return thumb;
+      }
+
+      const base = p.id.toString().trim();
+      const exts = ["jpeg", "jpg", "png", "webp"];
+      let idx = 0;
+
+      const img = document.createElement("img");
+      thumb.classList.add("thumb-has-img");
+
+      function tryNext() {
+        if (idx >= exts.length) {
+          img.style.display = "none";
+          thumb.classList.remove("thumb-has-img");
+          thumb.textContent = firstLetter;
+          return;
+        }
+        img.src = base + "." + exts[idx];
+        idx++;
+      }
+
+      img.onerror = () => {
+        tryNext();
+      };
+
+      tryNext();
+      thumb.appendChild(img);
+      return thumb;
+    }
+
+    function setDetailImage(p) {
+      const exts = ["jpeg", "jpg", "png", "webp"];
+      if (!p.id) {
+        detailImage.style.display = "none";
+        return;
+      }
+      let idx = 0;
+      function tryNext() {
+        if (idx >= exts.length) {
+          detailImage.style.display = "none";
+          return;
+        }
+        detailImage.style.display = "block";
+        detailImage.src = p.id + "." + exts[idx];
+        idx++;
+      }
+      detailImage.onerror = () => {
+        tryNext();
+      };
+      tryNext();
+    }
+
+    function renderProducts(query = "") {
+      const q = normalize(query).toLowerCase();
+      const selectedSupplier = supplierFilter.value;
+      const selectedGroup    = groupFilter.value;
+
+      let filtered = allProducts;
+
+      filtered = filtered.filter(p => {
+        if (q) {
+          const matchText =
+            (p.name    || "").toLowerCase().includes(q) ||
+            (p.id      || "").toLowerCase().includes(q) ||
+            (p.barcode || "").toLowerCase().includes(q) ||
+            (p.company || "").toLowerCase().includes(q);
+          if (!matchText) return false;
+        }
+        if (selectedSupplier && p.company !== selectedSupplier) return false;
+        if (selectedGroup    && p.group   !== selectedGroup)    return false;
+        return true;
+      });
+
+      statsEl.textContent =
+        "عدد المنتجات في النظام: " + allProducts.length +
+        " - عدد النتائج المعروضة: " + filtered.length;
+
+      resultsEl.innerHTML = "";
+      if (!filtered.length) {
+        noResultsEl.style.display = "block";
+        return;
+      }
+      noResultsEl.style.display = "none";
+
+      filtered.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const thumb = createThumbForProduct(p);
+
+        const mainText = document.createElement("div");
+        mainText.className = "card-main-text";
+
+        const title = document.createElement("div");
+        title.className = "card-title";
+        title.textContent = p.name || "بدون اسم";
+
+        const company = document.createElement("div");
+        company.className = "card-company";
+        company.textContent = p.company || "";
+
+        const chipRow = document.createElement("div");
+        chipRow.className = "chip-row";
+
+        const chipCode = document.createElement("span");
+        chipCode.className = "chip";
+        chipCode.textContent = "كود: " + (p.id || "-");
+
+        const chipGroup = document.createElement("span");
+        chipGroup.className = "chip";
+        chipGroup.textContent = p.group ? ("مجموعة: " + p.group) : "مجموعة غير محددة";
+
+        chipRow.appendChild(chipCode);
+        chipRow.appendChild(chipGroup);
+
+        mainText.appendChild(title);
+        mainText.appendChild(company);
+        mainText.appendChild(chipRow);
+
+        header.appendChild(thumb);
+        header.appendChild(mainText);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        function addRow(label, value) {
+          if (!value) return;
+          const l = document.createElement("span");
+          l.className = "label";
+          l.textContent = label;
+          const v = document.createElement("span");
+          v.textContent = value;
+          body.appendChild(l);
+          body.appendChild(v);
+        }
+
+        addRow("الكود الداخلي:", p.id);
+        addRow("الباركود:", p.barcode);
+        addRow("المجموعة:", p.group);
+
+        const badgeLabel = document.createElement("span");
+        badgeLabel.className = "label";
+        badgeLabel.textContent = "الصورة:";
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.innerHTML = "📷 يتم عرض الصورة تلقائيًا إذا كان هناك ملف بنفس الكود في نفس المجلد.";
+
+        body.appendChild(badgeLabel);
+        body.appendChild(badge);
+
+        card.appendChild(header);
+        card.appendChild(body);
+
+        card.addEventListener("click", () => openDetail(p));
+
+        resultsEl.appendChild(card);
+      });
+    }
+
+    function openDetail(p) {
+      detailTitle.textContent    = p.name || "بدون اسم";
+      detailSupplier.textContent = p.company || "مورد غير معروف";
+      detailCode.textContent     = p.id || "-";
+      detailBarcode.textContent  = p.barcode || "-";
+      detailGroup.textContent    = p.group || "-";
+      setDetailImage(p);
+      detailOverlay.classList.add("active");
+    }
+    function closeDetail() {
+      detailOverlay.classList.remove("active");
+    }
+
+    detailCloseBtn.addEventListener("click", closeDetail);
+    detailOverlay.addEventListener("click", (e) => {
+      if (e.target === detailOverlay) closeDetail();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDetail();
+    });
+
+    csvInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result;
+          const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+          if (lines.length <= 1) {
+            alert("ملف CSV فارغ أو غير صحيح.");
+            return;
+          }
+
+          const newProducts = [];
+          for (let i = 1; i < lines.length; i++) {
+            const row = lines[i].split(",");
+            if (row.length < 4) continue;
+
+            const [id, name, company, barcode, group] = row;
+            newProducts.push({
+              id: (id || "").trim(),
+              name: (name || "").trim(),
+              company: (company || "").trim(),
+              barcode: (barcode || "").trim(),
+              group: (group || "").trim()
+            });
+          }
+
+          if (!newProducts.length) {
+            alert("لم يتم التعرف على أي منتجات داخل الملف.");
+            return;
+          }
+
+          const beforeCount = allProducts.length;
+          mergeProducts(newProducts);
+          const added = allProducts.length - beforeCount;
+
+          renderProducts(searchInput.value);
+          alert("تم إضافة/تحديث المنتجات من CSV. عدد المنتجات الجديدة فعليًا: " + added);
+        } catch (err) {
+          console.error(err);
+          alert("حدث خطأ أثناء قراءة ملف CSV.");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    function fixArabic(s) {
+      if (!s) return "";
+      if (!/[\u0600-\u06FF]/.test(s)) return s;
+      return s.split("").reverse().join("");
+    }
+
+    pdfInput.addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!window["pdfjsLib"]) {
+        alert("لم يتم تحميل مكتبة PDF.js. تأكد من اتصال الإنترنت.");
+        return;
+      }
+
+      loadStatus.textContent = "جاري قراءة الكتالوج الجديد...";
+      const reader = new FileReader();
+
+      reader.onload = async (e) => {
+        try {
+          const arrayBuffer = e.target.result;
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const totalPages = pdf.numPages;
+          const newProducts = [];
+
+          for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+
+            const linesMap = {};
+            content.items.forEach(item => {
+              const tx = item.transform;
+              const y = tx[5];
+              const key = Math.round(y);
+              if (!linesMap[key]) linesMap[key] = [];
+              linesMap[key].push({ x: tx[4], text: item.str });
+            });
+
+            const lineYs = Object.keys(linesMap)
+              .map(Number)
+              .sort((a, b) => b - a);
+
+            const lines = lineYs.map(y => {
+              const items = linesMap[y].sort((a, b) => a.x - b.x);
+              return items.map(i => i.text).join(" ").trim();
+            }).filter(l => l);
+
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i].trim();
+              const m = line.match(/^(\d{5})(?!\d)/);
+              if (!m) continue;
+
+              const id = m[1];
+              const nameLine    = (lines[i + 1] || "").trim();
+              const detailsLine = (lines[i + 2] || "").trim();
+
+              const fixedName = fixArabic(nameLine);
+
+              let group = "";
+              let company = "";
+              let barcode = "";
+
+              if (detailsLine) {
+                const parts = detailsLine.split(/\s+/).filter(Boolean);
+                if (parts.length >= 3) {
+                  group   = parts[0];
+                  barcode = parts[parts.length - 1];
+                  const companyRaw = parts.slice(1, -1).join(" ");
+                  company = fixArabic(companyRaw);
+                }
+              }
+
+              if (!/^\d{8,15}$/.test(barcode)) {
+                barcode = "";
+              }
+
+              newProducts.push({
+                id,
+                name: fixedName || ("منتج " + id),
+                company,
+                barcode,
+                group
+              });
+            }
+
+            loadStatus.textContent = `يتم المعالجة... صفحة ${pageNum}/${totalPages}`;
+          }
+
+          if (!newProducts.length) {
+            loadStatus.textContent = "لم يتم العثور على منتجات جديدة في ملف PDF.";
+            return;
+          }
+
+          const beforeCount = allProducts.length;
+          mergeProducts(newProducts);
+          const added = allProducts.length - beforeCount;
+
+          renderProducts(searchInput.value);
+          loadStatus.textContent =
+            `تم إضافة/تحديث المنتجات من PDF. عدد المنتجات الجديدة فعليًا: ${added}`;
+          alert("تم إضافة/تحديث المنتجات من كتالوج PDF. منتجات جديدة: " + added);
+        } catch (err) {
+          console.error(err);
+          loadStatus.textContent = "حدث خطأ أثناء قراءة الكتالوج.";
+          alert("حدث خطأ أثناء قراءة الكتالوج PDF.");
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    });
+
+    searchInput.addEventListener("input", () => {
+      renderProducts(searchInput.value);
+    });
+
+    supplierFilter.addEventListener("change", () => {
+      renderProducts(searchInput.value);
+    });
+    groupFilter.addEventListener("change", () => {
+      renderProducts(searchInput.value);
+    });
+
+    async function startScan() {
+      if (isScanning) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("متصفحك لا يدعم تشغيل الكاميرا (getUserMedia). جرّب متصفح أحدث أو جهاز آخر.");
+        return;
+      }
+
+      if (!window.ZXing || !ZXing.BrowserMultiFormatReader) {
+        alert("لم يتم تحميل مكتبة قراءة الباركود. تأكد من اتصال الإنترنت.");
+        return;
+      }
+
+      try {
+        barcodeStatus.textContent = "جاري فتح الكاميرا...";
+
+        codeReader = new ZXing.BrowserMultiFormatReader();
+        const videoInputDevices = await codeReader.listVideoInputDevices();
+
+        if (!videoInputDevices || videoInputDevices.length === 0) {
+          barcodeStatus.textContent = "لم يتم العثور على أي كاميرا على هذا الجهاز.";
+          return;
+        }
+
+        let selectedDeviceId = videoInputDevices[0].deviceId;
+        const backCam = videoInputDevices.find(d =>
+          d.label && d.label.toLowerCase().includes("back")
+        );
+        if (backCam) {
+          selectedDeviceId = backCam.deviceId;
+        }
+        currentDeviceId = selectedDeviceId;
+
+        scanArea.style.display = "block";
+        scanBtn.disabled = true;
+        stopScanBtn.style.display = "inline-flex";
+        isScanning = true;
+
+        barcodeStatus.textContent = "وجّه الباركود أمام الكاميرا حتى تتم قراءته...";
+
+        await codeReader.decodeFromVideoDevice(
+          currentDeviceId,
+          videoPreview,
+          (result, err) => {
+            if (result) {
+              const text = result.getText();
+              barcodeStatus.textContent = "✅ تم قراءة الباركود: " + text;
+              searchInput.value = text;
+              renderProducts(text);
+              stopScan();
+            } else if (err && !(err instanceof ZXing.NotFoundException)) {
+              console.warn(err);
+            }
+          }
+        );
+      } catch (error) {
+        console.error(error);
+        barcodeStatus.textContent = "حدث خطأ أثناء تشغيل الكاميرا أو قراءة الباركود.";
+        stopScan();
+      }
+    }
+
+    function stopScan() {
+      if (!isScanning) return;
+      try {
+        if (codeReader) {
+          codeReader.reset();
+          codeReader = null;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      isScanning = false;
+      scanBtn.disabled = false;
+      stopScanBtn.style.display = "none";
+      scanArea.style.display = "none";
+      if (!barcodeStatus.textContent.startsWith("✅")) {
+        barcodeStatus.textContent = "تم إيقاف المسح. يمكنك الضغط على زر الكاميرا مرة أخرى للبدء.";
+      }
+    }
+
+    scanBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      startScan();
+    });
+
+    stopScanBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      stopScan();
+    });
+
+    // تسجيل الـ Service Worker للـ PWA
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker
+          .register("service-worker.js")
+          .then(function (reg) {
+            console.log("Service worker مسجّل بنجاح:", reg.scope);
+          })
+          .catch(function (err) {
+            console.log("فشل تسجيل الـ Service worker:", err);
+          });
+      });
+    }
+
+    // إخفاء شاشة البداية بعد التحميل
+    window.addEventListener("load", function () {
+      const splash = document.getElementById("appSplash");
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add("hide");
+      }, 800);
+    });
+
+    // أول تحميل
+    rebuildFilters();
+    renderProducts("");
+  </script>
+</body>
+</html>
